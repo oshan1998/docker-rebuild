@@ -21,7 +21,8 @@ bool UserNamespace::create() {
   spdlog::info("User namespace created successfully");
   return true;
 #else
-  spdlog::warn("User namespace creation not supported on this platform (requires Linux)");
+  spdlog::warn("User namespace creation not supported on this platform "
+               "(requires Linux)");
   return false;
 #endif
 }
@@ -47,15 +48,18 @@ bool UserNamespace::enter(pid_t pid) {
   return true;
 #else
   (void)pid;
-  spdlog::warn("Entering user namespace not supported on this platform (requires Linux)");
+  spdlog::warn("Entering user namespace not supported on this platform "
+               "(requires Linux)");
   return false;
 #endif
 }
 
-bool UserNamespace::setupUidMapping(uid_t host_uid, uid_t container_uid, int count) {
+bool UserNamespace::setupUidMapping(uid_t host_uid, uid_t container_uid,
+                                    int count) {
 #ifdef __linux__
-  std::string map_str = std::to_string(container_uid) + " " + std::to_string(host_uid) + " " +
-                        std::to_string(count) + "\n";
+  std::string map_str = std::to_string(container_uid) + " " +
+                        std::to_string(host_uid) + " " + std::to_string(count) +
+                        "\n";
   std::string path = "/proc/self/uid_map";
 
   int fd = open(path.c_str(), O_WRONLY);
@@ -71,7 +75,8 @@ bool UserNamespace::setupUidMapping(uid_t host_uid, uid_t container_uid, int cou
   }
 
   close(fd);
-  spdlog::info("UID mapping set: {} -> {} (count: {})", container_uid, host_uid, count);
+  spdlog::info("UID mapping set: {} -> {} (count: {})", container_uid, host_uid,
+               count);
   return true;
 #else
   (void)host_uid;
@@ -81,10 +86,12 @@ bool UserNamespace::setupUidMapping(uid_t host_uid, uid_t container_uid, int cou
 #endif
 }
 
-bool UserNamespace::setupGidMapping(gid_t host_gid, gid_t container_gid, int count) {
+bool UserNamespace::setupGidMapping(gid_t host_gid, gid_t container_gid,
+                                    int count) {
 #ifdef __linux__
-  std::string map_str = std::to_string(container_gid) + " " + std::to_string(host_gid) + " " +
-                        std::to_string(count) + "\n";
+  std::string map_str = std::to_string(container_gid) + " " +
+                        std::to_string(host_gid) + " " + std::to_string(count) +
+                        "\n";
   std::string path = "/proc/self/gid_map";
 
   int fd = open(path.c_str(), O_WRONLY);
@@ -100,7 +107,8 @@ bool UserNamespace::setupGidMapping(gid_t host_gid, gid_t container_gid, int cou
   }
 
   close(fd);
-  spdlog::info("GID mapping set: {} -> {} (count: {})", container_gid, host_gid, count);
+  spdlog::info("GID mapping set: {} -> {} (count: {})", container_gid, host_gid,
+               count);
   return true;
 #else
   (void)host_gid;
@@ -115,4 +123,3 @@ std::string UserNamespace::getType() const { return "USER"; }
 int UserNamespace::getFlags() const { return CLONE_NEWUSER; }
 
 } // namespace docker_rebuild::namespace_
-

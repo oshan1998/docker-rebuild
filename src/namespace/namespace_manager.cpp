@@ -12,7 +12,7 @@ void NamespaceManager::enablePidNamespace() {
   pid_enabled_ = true;
 }
 
-void NamespaceManager::enableMountNamespace(const std::string& rootfs) {
+void NamespaceManager::enableMountNamespace(const std::string &rootfs) {
   if (!mount_ns_) {
     mount_ns_ = std::make_unique<MountNamespace>(rootfs);
   }
@@ -26,7 +26,7 @@ void NamespaceManager::enableNetworkNamespace() {
   network_enabled_ = true;
 }
 
-void NamespaceManager::enableUtsNamespace(const std::string& hostname) {
+void NamespaceManager::enableUtsNamespace(const std::string &hostname) {
   if (!uts_ns_) {
     uts_ns_ = std::make_unique<UtsNamespace>(hostname);
   }
@@ -125,4 +125,3 @@ bool NamespaceManager::createAll() {
 }
 
 } // namespace docker_rebuild::namespace_
-

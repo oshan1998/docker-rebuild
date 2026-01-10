@@ -18,7 +18,8 @@ bool NetworkNamespace::create() {
   spdlog::info("Network namespace created successfully");
   return true;
 #else
-  spdlog::warn("Network namespace creation not supported on this platform (requires Linux)");
+  spdlog::warn("Network namespace creation not supported on this platform "
+               "(requires Linux)");
   return false;
 #endif
 }
@@ -44,7 +45,8 @@ bool NetworkNamespace::enter(pid_t pid) {
   return true;
 #else
   (void)pid;
-  spdlog::warn("Entering network namespace not supported on this platform (requires Linux)");
+  spdlog::warn("Entering network namespace not supported on this platform "
+               "(requires Linux)");
   return false;
 #endif
 }
@@ -54,4 +56,3 @@ std::string NetworkNamespace::getType() const { return "NETWORK"; }
 int NetworkNamespace::getFlags() const { return CLONE_NEWNET; }
 
 } // namespace docker_rebuild::namespace_
-

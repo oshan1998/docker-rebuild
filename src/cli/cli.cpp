@@ -1,18 +1,21 @@
 #include "cli.hpp"
-#include <spdlog/spdlog.h>
-#include <iostream>
 #include <cstring>
+#include <iostream>
+#include <spdlog/spdlog.h>
 
 namespace docker_rebuild::cli {
 
-void printUsage(const char* program_name) {
-  std::cout << "Usage: " << program_name << " run [OPTIONS] COMMAND [ARGS...]\n";
+void printUsage(const char *program_name) {
+  std::cout << "Usage: " << program_name
+            << " run [OPTIONS] COMMAND [ARGS...]\n";
   std::cout << "\n";
   std::cout << "Run a command in a new container with isolated namespaces.\n";
   std::cout << "\n";
   std::cout << "Options:\n";
-  std::cout << "  --rootfs PATH       Path to root filesystem (default: none)\n";
-  std::cout << "  --hostname NAME     Set container hostname (default: container)\n";
+  std::cout
+      << "  --rootfs PATH       Path to root filesystem (default: none)\n";
+  std::cout
+      << "  --hostname NAME     Set container hostname (default: container)\n";
   std::cout << "  --no-pid            Disable PID namespace\n";
   std::cout << "  --no-mount          Disable mount namespace\n";
   std::cout << "  --no-network        Disable network namespace\n";
@@ -23,11 +26,13 @@ void printUsage(const char* program_name) {
   std::cout << "\n";
   std::cout << "Examples:\n";
   std::cout << "  " << program_name << " run /bin/sh\n";
-  std::cout << "  " << program_name << " run --hostname mycontainer /bin/ls -la\n";
-  std::cout << "  " << program_name << " run --rootfs /path/to/rootfs /bin/bash\n";
+  std::cout << "  " << program_name
+            << " run --hostname mycontainer /bin/ls -la\n";
+  std::cout << "  " << program_name
+            << " run --rootfs /path/to/rootfs /bin/bash\n";
 }
 
-ParsedArgs parseArguments(int argc, char* argv[]) {
+ParsedArgs parseArguments(int argc, char *argv[]) {
   ParsedArgs parsed;
   parsed.hostname = "container";
 
@@ -103,4 +108,3 @@ ParsedArgs parseArguments(int argc, char* argv[]) {
 }
 
 } // namespace docker_rebuild::cli
-

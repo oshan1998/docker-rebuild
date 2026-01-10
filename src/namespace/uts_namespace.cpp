@@ -10,7 +10,7 @@
 #include <unistd.h>
 
 namespace docker_rebuild::namespace_ {
-UtsNamespace::UtsNamespace(const std::string& hostname) : hostname_(hostname) {}
+UtsNamespace::UtsNamespace(const std::string &hostname) : hostname_(hostname) {}
 
 bool UtsNamespace::create() {
 #ifdef __linux__
@@ -25,7 +25,8 @@ bool UtsNamespace::create() {
   }
   return true;
 #else
-  spdlog::warn("UTS namespace creation not supported on this platform (requires Linux)");
+  spdlog::warn(
+      "UTS namespace creation not supported on this platform (requires Linux)");
   return false;
 #endif
 }
@@ -51,12 +52,13 @@ bool UtsNamespace::enter(pid_t pid) {
   return true;
 #else
   (void)pid;
-  spdlog::warn("Entering UTS namespace not supported on this platform (requires Linux)");
+  spdlog::warn(
+      "Entering UTS namespace not supported on this platform (requires Linux)");
   return false;
 #endif
 }
 
-bool UtsNamespace::setHostname(const std::string& hostname) {
+bool UtsNamespace::setHostname(const std::string &hostname) {
 #ifdef __linux__
   if (sethostname(hostname.c_str(), hostname.length()) < 0) {
     spdlog::error("Failed to set hostname: {}", strerror(errno));
@@ -76,4 +78,3 @@ std::string UtsNamespace::getType() const { return "UTS"; }
 int UtsNamespace::getFlags() const { return CLONE_NEWUTS; }
 
 } // namespace docker_rebuild::namespace_
-

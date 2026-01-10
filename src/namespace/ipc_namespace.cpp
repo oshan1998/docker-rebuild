@@ -18,7 +18,8 @@ bool IpcNamespace::create() {
   spdlog::info("IPC namespace created successfully");
   return true;
 #else
-  spdlog::warn("IPC namespace creation not supported on this platform (requires Linux)");
+  spdlog::warn(
+      "IPC namespace creation not supported on this platform (requires Linux)");
   return false;
 #endif
 }
@@ -44,7 +45,8 @@ bool IpcNamespace::enter(pid_t pid) {
   return true;
 #else
   (void)pid;
-  spdlog::warn("Entering IPC namespace not supported on this platform (requires Linux)");
+  spdlog::warn(
+      "Entering IPC namespace not supported on this platform (requires Linux)");
   return false;
 #endif
 }
@@ -54,4 +56,3 @@ std::string IpcNamespace::getType() const { return "IPC"; }
 int IpcNamespace::getFlags() const { return CLONE_NEWIPC; }
 
 } // namespace docker_rebuild::namespace_
-

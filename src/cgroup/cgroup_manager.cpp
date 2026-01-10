@@ -1,11 +1,11 @@
 #include "cgroup_manager.hpp"
-#include <spdlog/spdlog.h>
-#include <fstream>
-#include <filesystem>
-#include <sys/stat.h>
-#include <unistd.h>
 #include <cstring>
 #include <errno.h>
+#include <filesystem>
+#include <fstream>
+#include <spdlog/spdlog.h>
+#include <sys/stat.h>
+#include <unistd.h>
 
 namespace docker_rebuild::cgroup {
 
@@ -30,11 +30,12 @@ bool CgroupManager::isCgroupV2Available() {
   return false;
 }
 
-std::string CgroupManager::getCgroupPath(const std::string& container_id) {
+std::string CgroupManager::getCgroupPath(const std::string &container_id) {
   return cgroup_root_ + "/docker-rebuild/" + container_id;
 }
 
-bool CgroupManager::writeCgroupFile(const std::string& path, const std::string& content) {
+bool CgroupManager::writeCgroupFile(const std::string &path,
+                                    const std::string &content) {
 #ifdef __linux__
   std::ofstream file(path);
   if (!file.is_open()) {
@@ -50,7 +51,7 @@ bool CgroupManager::writeCgroupFile(const std::string& path, const std::string& 
 #endif
 }
 
-bool CgroupManager::create(const CgroupConfig& config) {
+bool CgroupManager::create(const CgroupConfig &config) {
 #ifdef __linux__
   std::string cgroup_path = getCgroupPath(config.container_id);
 
@@ -86,7 +87,7 @@ bool CgroupManager::create(const CgroupConfig& config) {
 #endif
 }
 
-bool CgroupManager::addProcess(pid_t pid, const std::string& container_id) {
+bool CgroupManager::addProcess(pid_t pid, const std::string &container_id) {
 #ifdef __linux__
   std::string cgroup_procs = getCgroupPath(container_id) + "/cgroup.procs";
   std::string pid_str = std::to_string(pid);
@@ -98,7 +99,8 @@ bool CgroupManager::addProcess(pid_t pid, const std::string& container_id) {
 #endif
 }
 
-bool CgroupManager::setCpuLimit(const std::string& container_id, int cpu_percent) {
+bool CgroupManager::setCpuLimit(const std::string &container_id,
+                                int cpu_percent) {
 #ifdef __linux__
   if (cpu_percent < 0 || cpu_percent > 100) {
     spdlog::error("CPU percent must be between 0 and 100");
@@ -111,7 +113,8 @@ bool CgroupManager::setCpuLimit(const std::string& container_id, int cpu_percent
   bool success = writeCgroupFile(cpu_max, cpu_limit);
 
   if (success) {
-    spdlog::info("CPU limit set to {}% for container: {}", cpu_percent, container_id);
+    spdlog::info("CPU limit set to {}% for container: {}", cpu_percent,
+                 container_id);
   }
   return success;
 #else
@@ -121,7 +124,8 @@ bool CgroupManager::setCpuLimit(const std::string& container_id, int cpu_percent
 #endif
 }
 
-bool CgroupManager::setMemoryLimit(const std::string& container_id, int64_t memory_mb) {
+bool CgroupManager::setMemoryLimit(const std::string &container_id,
+                                   int64_t memory_mb) {
 #ifdef __linux__
   std::string memory_max = getCgroupPath(container_id) + "/memory.max";
   int64_t memory_bytes = memory_mb * 1024 * 1024;
@@ -129,7 +133,8 @@ bool CgroupManager::setMemoryLimit(const std::string& container_id, int64_t memo
   bool success = writeCgroupFile(memory_max, memory_limit);
 
   if (success) {
-    spdlog::info("Memory limit set to {}MB for container: {}", memory_mb, container_id);
+    spdlog::info("Memory limit set to {}MB for container: {}", memory_mb,
+                 container_id);
   }
   return success;
 #else
@@ -139,15 +144,18 @@ bool CgroupManager::setMemoryLimit(const std::string& container_id, int64_t memo
 #endif
 }
 
-bool CgroupManager::setSwapLimit(const std::string& container_id, int64_t swap_mb) {
+bool CgroupManager::setSwapLimit(const std::string &container_id,
+                                 int64_t swap_mb) {
 #ifdef __linux__
-  std::string memory_swap_max = getCgroupPath(container_id) + "/memory.swap.max";
+  std::string memory_swap_max =
+      getCgroupPath(container_id) + "/memory.swap.max";
   int64_t swap_bytes = swap_mb * 1024 * 1024;
   std::string swap_limit = std::to_string(swap_bytes);
   bool success = writeCgroupFile(memory_swap_max, swap_limit);
 
   if (success) {
-    spdlog::info("Swap limit set to {}MB for container: {}", swap_mb, container_id);
+    spdlog::info("Swap limit set to {}MB for container: {}", swap_mb,
+                 container_id);
   }
   return success;
 #else
@@ -157,7 +165,7 @@ bool CgroupManager::setSwapLimit(const std::string& container_id, int64_t swap_m
 #endif
 }
 
-bool CgroupManager::remove(const std::string& container_id) {
+bool CgroupManager::remove(const std::string &container_id) {
 #ifdef __linux__
   std::string cgroup_path = getCgroupPath(container_id);
   std::error_code ec;
@@ -175,4 +183,3 @@ bool CgroupManager::remove(const std::string& container_id) {
 }
 
 } // namespace docker_rebuild::cgroup
-

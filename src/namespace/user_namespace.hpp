@@ -1,8 +1,8 @@
 #pragma once
 
 #include "namespace_base.hpp"
-#include <sys/types.h>
 #include <sched.h>
+#include <sys/types.h>
 
 // Linux namespace constants (not available on macOS)
 #ifndef CLONE_NEWUSER
@@ -29,4 +29,3 @@ private:
 };
 
 } // namespace docker_rebuild::namespace_
-

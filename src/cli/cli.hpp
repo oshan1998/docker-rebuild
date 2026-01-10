@@ -20,8 +20,7 @@ struct ParsedArgs {
   bool help{false};
 };
 
-ParsedArgs parseArguments(int argc, char* argv[]);
-void printUsage(const char* program_name);
+ParsedArgs parseArguments(int argc, char *argv[]);
+void printUsage(const char *program_name);
 
 } // namespace docker_rebuild::cli
-

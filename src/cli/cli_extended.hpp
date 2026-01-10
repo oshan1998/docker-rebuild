@@ -5,17 +5,7 @@
 
 namespace docker_rebuild::cli {
 
-enum class CommandType {
-  RUN,
-  PS,
-  STOP,
-  RM,
-  IMAGES,
-  PULL,
-  RMI,
-  HELP,
-  UNKNOWN
-};
+enum class CommandType { RUN, PS, STOP, RM, IMAGES, PULL, RMI, HELP, UNKNOWN };
 
 struct ParsedCommand {
   CommandType type{CommandType::UNKNOWN};
@@ -38,9 +28,8 @@ struct ParsedCommand {
   bool help{false};
 };
 
-ParsedCommand parseCommand(int argc, char* argv[]);
-void printUsage(const char* program_name);
-void printHelp(const char* program_name);
+ParsedCommand parseCommand(int argc, char *argv[]);
+void printUsage(const char *program_name);
+void printHelp(const char *program_name);
 
 } // namespace docker_rebuild::cli
-

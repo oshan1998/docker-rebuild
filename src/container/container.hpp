@@ -1,13 +1,13 @@
 #pragma once
 
-#include "../namespace/namespace_manager.hpp"
 #include "../cgroup/cgroup_manager.hpp"
+#include "../namespace/namespace_manager.hpp"
 #include "../network/network_manager.hpp"
 #include "../storage/container_storage.hpp"
-#include <string>
-#include <vector>
 #include <functional>
 #include <memory>
+#include <string>
+#include <vector>
 
 namespace docker_rebuild {
 
@@ -33,7 +33,7 @@ struct ContainerConfig {
 
 class Container {
 public:
-  Container(const ContainerConfig& config);
+  Container(const ContainerConfig &config);
   ~Container() = default;
 
   // Run the container
@@ -60,8 +60,7 @@ private:
   pid_t container_pid_{0};
 
   // Child process function (runs inside container)
-  static int childFunction(void* arg);
+  static int childFunction(void *arg);
 };
 
 } // namespace docker_rebuild
-

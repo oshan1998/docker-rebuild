@@ -1,7 +1,7 @@
 #include "network_manager.hpp"
-#include <spdlog/spdlog.h>
 #include <cstdlib>
 #include <cstring>
+#include <spdlog/spdlog.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -9,7 +9,7 @@ namespace docker_rebuild::network {
 
 NetworkManager::NetworkManager() = default;
 
-bool NetworkManager::executeCommand(const std::string& command) {
+bool NetworkManager::executeCommand(const std::string &command) {
 #ifdef __linux__
   int result = system(command.c_str());
   return (result == 0);
@@ -19,15 +19,16 @@ bool NetworkManager::executeCommand(const std::string& command) {
 #endif
 }
 
-std::string NetworkManager::getVethHostName(const std::string& container_id) {
+std::string NetworkManager::getVethHostName(const std::string &container_id) {
   return "veth" + container_id.substr(0, 8) + "h";
 }
 
-std::string NetworkManager::getVethContainerName(const std::string& container_id) {
+std::string
+NetworkManager::getVethContainerName(const std::string &container_id) {
   return "veth" + container_id.substr(0, 8) + "c";
 }
 
-bool NetworkManager::createBridge(const std::string& bridge_name) {
+bool NetworkManager::createBridge(const std::string &bridge_name) {
 #ifdef __linux__
   // Check if bridge already exists
   struct stat st;
@@ -59,9 +60,11 @@ bool NetworkManager::createBridge(const std::string& bridge_name) {
 #endif
 }
 
-bool NetworkManager::createVethPair(const std::string& veth_host, const std::string& veth_container) {
+bool NetworkManager::createVethPair(const std::string &veth_host,
+                                    const std::string &veth_container) {
 #ifdef __linux__
-  std::string cmd = "ip link add " + veth_host + " type veth peer name " + veth_container;
+  std::string cmd =
+      "ip link add " + veth_host + " type veth peer name " + veth_container;
   if (!executeCommand(cmd)) {
     spdlog::error("Failed to create veth pair");
     return false;
@@ -76,7 +79,8 @@ bool NetworkManager::createVethPair(const std::string& veth_host, const std::str
 #endif
 }
 
-bool NetworkManager::moveVethToNamespace(const std::string& veth_name, pid_t pid) {
+bool NetworkManager::moveVethToNamespace(const std::string &veth_name,
+                                         pid_t pid) {
 #ifdef __linux__
   std::string ns_path = "/proc/" + std::to_string(pid) + "/ns/net";
   std::string cmd = "ip link set " + veth_name + " netns " + ns_path;
@@ -94,7 +98,9 @@ bool NetworkManager::moveVethToNamespace(const std::string& veth_name, pid_t pid
 #endif
 }
 
-bool NetworkManager::configureIP(const std::string& interface, const std::string& ip, const std::string& netmask) {
+bool NetworkManager::configureIP(const std::string &interface,
+                                 const std::string &ip,
+                                 const std::string &netmask) {
 #ifdef __linux__
   std::string cmd = "ip addr add " + ip + "/" + netmask + " dev " + interface;
   if (!executeCommand(cmd)) {
@@ -118,7 +124,8 @@ bool NetworkManager::configureIP(const std::string& interface, const std::string
 #endif
 }
 
-bool NetworkManager::setupRouting(const std::string& interface, const std::string& gateway) {
+bool NetworkManager::setupRouting(const std::string &interface,
+                                  const std::string &gateway) {
 #ifdef __linux__
   std::string cmd = "ip route add default via " + gateway + " dev " + interface;
   if (!executeCommand(cmd)) {
@@ -135,7 +142,7 @@ bool NetworkManager::setupRouting(const std::string& interface, const std::strin
 #endif
 }
 
-bool NetworkManager::setup(const NetworkConfig& config) {
+bool NetworkManager::setup(const NetworkConfig &config) {
 #ifdef __linux__
   // Create bridge if needed
   if (!createBridge(config.bridge_name)) {
@@ -151,7 +158,8 @@ bool NetworkManager::setup(const NetworkConfig& config) {
   }
 
   // Attach host veth to bridge
-  std::string cmd = "ip link set " + veth_host + " master " + config.bridge_name;
+  std::string cmd =
+      "ip link set " + veth_host + " master " + config.bridge_name;
   if (!executeCommand(cmd)) {
     spdlog::error("Failed to attach veth to bridge");
     return false;
@@ -164,7 +172,8 @@ bool NetworkManager::setup(const NetworkConfig& config) {
     return false;
   }
 
-  spdlog::info("Network setup completed for container: {}", config.container_id);
+  spdlog::info("Network setup completed for container: {}",
+               config.container_id);
   return true;
 #else
   (void)config;
@@ -173,7 +182,7 @@ bool NetworkManager::setup(const NetworkConfig& config) {
 #endif
 }
 
-bool NetworkManager::cleanup(const std::string& container_id) {
+bool NetworkManager::cleanup(const std::string &container_id) {
 #ifdef __linux__
   std::string veth_host = getVethHostName(container_id);
   std::string cmd = "ip link delete " + veth_host;
@@ -188,4 +197,3 @@ bool NetworkManager::cleanup(const std::string& container_id) {
 }
 
 } // namespace docker_rebuild::network
-
