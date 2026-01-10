@@ -27,8 +27,9 @@ void printHelp(const char* program_name) {
   std::cout << "\n";
   std::cout << "Examples:\n";
   std::cout << "  " << program_name << " run /bin/sh\n";
-  std::cout << "  " << program_name << " run --name mycontainer /bin/ls -la\n";
-  std::cout << "  " << program_name << " run --cpu 50 --memory 512 /bin/bash\n";
+  std::cout << "  " << program_name << " run ubuntu:latest /bin/bash\n";
+  std::cout << "  " << program_name << " run --name mycontainer ubuntu:latest /bin/ls -la\n";
+  std::cout << "  " << program_name << " run --cpu 50 --memory 512 ubuntu:latest /bin/bash\n";
   std::cout << "  " << program_name << " ps\n";
   std::cout << "  " << program_name << " stop <container_id>\n";
   std::cout << "  " << program_name << " rm <container_id>\n";
@@ -161,11 +162,47 @@ ParsedCommand parseCommand(int argc, char* argv[]) {
         parsed.help = true;
         return parsed;
       } else {
-        // This should be the command
-        parsed.command = argv[i];
-        // Remaining arguments are command args
-        for (int j = i + 1; j < argc; j++) {
-          parsed.args.push_back(argv[j]);
+        // Check if this looks like an image name
+        std::string arg = argv[i];
+        bool is_image = false;
+        
+        // If it contains ':', it's definitely an image (e.g., ubuntu:latest)
+        if (arg.find(':') != std::string::npos) {
+          is_image = true;
+        }
+        // If it doesn't start with '/' and there's a next argument, it might be an image
+        // (e.g., "ubuntu /bin/bash" where ubuntu is image, /bin/bash is command)
+        else if (arg[0] != '/' && i + 1 < argc) {
+          // Check if next argument looks like a command (starts with '/' or is a common command)
+          std::string next_arg = argv[i + 1];
+          if (next_arg[0] == '/' || next_arg == "sh" || next_arg == "bash" || 
+              next_arg == "ls" || next_arg.find('/') != std::string::npos) {
+            is_image = true;
+          }
+        }
+        
+        if (is_image) {
+          // This is an image name
+          parsed.image = arg;
+          i++;
+          // Next argument should be the command
+          if (i < argc) {
+            parsed.command = argv[i];
+            // Remaining arguments are command args
+            for (int j = i + 1; j < argc; j++) {
+              parsed.args.push_back(argv[j]);
+            }
+          } else {
+            // Image specified but no command - use default shell
+            parsed.command = "/bin/sh";
+          }
+        } else {
+          // This is the command (starts with '/' or no image detected)
+          parsed.command = argv[i];
+          // Remaining arguments are command args
+          for (int j = i + 1; j < argc; j++) {
+            parsed.args.push_back(argv[j]);
+          }
         }
         break;
       }

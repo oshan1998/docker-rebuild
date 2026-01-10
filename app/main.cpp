@@ -33,9 +33,20 @@ int main(int argc, char *argv[]) {
     std::string rootfs = parsed.rootfs_path;
     if (!parsed.image.empty()) {
       docker_rebuild::image::ImageManager img_mgr;
-      rootfs = img_mgr.getImagePath(parsed.image);
+      // Parse image name and tag (format: name:tag or just name)
+      size_t colon_pos = parsed.image.find(':');
+      std::string image_name = parsed.image;
+      std::string image_tag = "latest";
+      if (colon_pos != std::string::npos) {
+        image_name = parsed.image.substr(0, colon_pos);
+        image_tag = parsed.image.substr(colon_pos + 1);
+      }
+
+      rootfs = img_mgr.getImagePath(image_name, image_tag);
       if (rootfs.empty()) {
-        spdlog::error("Image not found: {}", parsed.image);
+        spdlog::error("Image not found: {}:{}", image_name, image_tag);
+        spdlog::info("Try running: {} pull {}:{}", argv[0], image_name,
+                     image_tag);
         return 1;
       }
     }
