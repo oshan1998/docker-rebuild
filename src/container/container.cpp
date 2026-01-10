@@ -1,20 +1,21 @@
 #define _GNU_SOURCE
 #include "container.hpp"
-#include <spdlog/spdlog.h>
-#include <sched.h>
-#include <sys/mount.h>
-#include <sys/wait.h>
-#include <sys/stat.h>
-#include <signal.h>
-#include <unistd.h>
 #include <cstring>
+#include <ctime>
 #include <errno.h>
 #include <fcntl.h>
-#include <ctime>
+#include <filesystem>
+#include <sched.h>
+#include <signal.h>
+#include <spdlog/spdlog.h>
+#include <sys/mount.h>
+#include <sys/stat.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
 namespace docker_rebuild {
 
-Container::Container(const ContainerConfig& config) : config_(config) {
+Container::Container(const ContainerConfig &config) : config_(config) {
   // Initialize managers
   cgroup_manager_ = std::make_unique<cgroup::CgroupManager>();
   network_manager_ = std::make_unique<network::NetworkManager>();
@@ -43,7 +44,8 @@ Container::Container(const ContainerConfig& config) : config_(config) {
 
 int Container::run() {
 #ifdef __linux__
-  spdlog::info("Starting container {} with command: {}", config_.container_id, config_.command);
+  spdlog::info("Starting container {} with command: {}", config_.container_id,
+               config_.command);
 
   // Setup network if enabled
   if (config_.enable_network) {
@@ -83,7 +85,7 @@ int Container::run() {
 
   // Stack for child process
   const int STACK_SIZE = 1024 * 1024; // 1MB
-  char* stack = static_cast<char*>(malloc(STACK_SIZE));
+  char *stack = static_cast<char *>(malloc(STACK_SIZE));
   if (!stack) {
     spdlog::error("Failed to allocate stack");
     return -1;
@@ -108,7 +110,8 @@ int Container::run() {
 
   // Update storage
   storage_->updatePid(config_.container_id, pid);
-  storage_->updateStatus(config_.container_id, storage::ContainerStatus::RUNNING);
+  storage_->updateStatus(config_.container_id,
+                         storage::ContainerStatus::RUNNING);
 
   // Network veth will be moved to container namespace by network manager
   // This happens after clone but before the child process starts
@@ -129,11 +132,13 @@ int Container::run() {
     exit_code = WEXITSTATUS(status);
     spdlog::info("Container exited with code: {}", exit_code);
     metadata.exit_code = exit_code;
-    storage_->updateStatus(config_.container_id, storage::ContainerStatus::EXITED);
+    storage_->updateStatus(config_.container_id,
+                           storage::ContainerStatus::EXITED);
   } else if (WIFSIGNALED(status)) {
     spdlog::warn("Container terminated by signal: {}", WTERMSIG(status));
     exit_code = 128 + WTERMSIG(status);
-    storage_->updateStatus(config_.container_id, storage::ContainerStatus::EXITED);
+    storage_->updateStatus(config_.container_id,
+                           storage::ContainerStatus::EXITED);
   }
 
   // Cleanup
@@ -158,15 +163,38 @@ bool Container::setupRootfs() {
     return true;
   }
 
-  // Check if rootfs exists
-  struct stat st;
-  if (stat(config_.rootfs_path.c_str(), &st) < 0) {
+  // Check if rootfs exists (follow symlinks)
+  std::error_code ec;
+  if (!std::filesystem::exists(config_.rootfs_path, ec)) {
     spdlog::error("Rootfs path does not exist: {}", config_.rootfs_path);
+
+    // Try to resolve symlink if it's a symlink
+    if (std::filesystem::is_symlink(config_.rootfs_path, ec)) {
+      try {
+        auto resolved = std::filesystem::read_symlink(config_.rootfs_path);
+        spdlog::info("Rootfs is a symlink, resolved to: {}", resolved.string());
+      } catch (...) {
+        // Ignore errors
+      }
+    }
     return false;
   }
 
+  // Resolve symlink to actual path if it's a symlink
+  std::string actual_path = config_.rootfs_path;
+  if (std::filesystem::is_symlink(config_.rootfs_path, ec)) {
+    try {
+      auto resolved = std::filesystem::canonical(config_.rootfs_path);
+      actual_path = resolved.string();
+      spdlog::info("Rootfs symlink resolved to: {}", actual_path);
+    } catch (const std::filesystem::filesystem_error &e) {
+      spdlog::warn("Failed to resolve symlink: {}, using original path",
+                   e.what());
+    }
+  }
+
   // Mount essential filesystems
-  auto* mount_ns = namespace_manager_.getMountNamespace();
+  auto *mount_ns = namespace_manager_.getMountNamespace();
   if (mount_ns) {
     if (!mount_ns->mountProc()) {
       spdlog::warn("Failed to mount /proc, continuing anyway");
@@ -194,15 +222,15 @@ int Container::executeCommand() {
   }
 
   // Prepare arguments for execvp
-  std::vector<char*> argv;
-  argv.push_back(const_cast<char*>(config_.command.c_str()));
-  for (const auto& arg : config_.args) {
-    argv.push_back(const_cast<char*>(arg.c_str()));
+  std::vector<char *> argv;
+  argv.push_back(const_cast<char *>(config_.command.c_str()));
+  for (const auto &arg : config_.args) {
+    argv.push_back(const_cast<char *>(arg.c_str()));
   }
   argv.push_back(nullptr);
 
   spdlog::info("Executing command: {}", config_.command);
-  for (const auto& arg : config_.args) {
+  for (const auto &arg : config_.args) {
     spdlog::info("  Arg: {}", arg);
   }
 
@@ -230,7 +258,8 @@ bool Container::stop() {
     return false;
   }
 
-  storage_->updateStatus(config_.container_id, storage::ContainerStatus::STOPPED);
+  storage_->updateStatus(config_.container_id,
+                         storage::ContainerStatus::STOPPED);
   spdlog::info("Container {} stopped", config_.container_id);
   return true;
 #else
@@ -238,10 +267,9 @@ bool Container::stop() {
 #endif
 }
 
-int Container::childFunction(void* arg) {
-  Container* container = static_cast<Container*>(arg);
+int Container::childFunction(void *arg) {
+  Container *container = static_cast<Container *>(arg);
   return container->executeCommand();
 }
 
 } // namespace docker_rebuild
-
