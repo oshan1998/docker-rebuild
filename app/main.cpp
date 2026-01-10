@@ -69,10 +69,17 @@ int main(int argc, char *argv[]) {
     config.enable_user = parsed.enable_user;
     config.cpu_percent = parsed.cpu_percent;
     config.memory_mb = parsed.memory_mb;
+    config.detach = parsed.detach;
 
     // Create and run container
     docker_rebuild::Container container(config);
     int exit_code = container.run();
+
+    if (parsed.detach && exit_code == 0) {
+      std::cout << "Container " << container_id
+                << " started in detached mode\n";
+    }
+
     return exit_code;
   }
 

@@ -116,7 +116,17 @@ int Container::run() {
   // Network veth will be moved to container namespace by network manager
   // This happens after clone but before the child process starts
 
-  // Wait for child process to finish
+  // Handle detached mode
+  if (config_.detach) {
+    // Detached mode: don't wait, return immediately
+    spdlog::info("Container {} running in detached mode with PID: {}",
+                 config_.container_id, pid);
+    // Don't free stack in detached mode - child process is still using it
+    // Stack will be freed when process exits
+    return 0;
+  }
+
+  // Attached mode: wait for child process to finish
   int status;
   if (waitpid(pid, &status, 0) < 0) {
     spdlog::error("Failed to wait for child process: {}", strerror(errno));

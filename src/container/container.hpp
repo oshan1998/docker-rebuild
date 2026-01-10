@@ -28,6 +28,7 @@ struct ContainerConfig {
   int cpu_percent{-1};
   int64_t memory_mb{-1};
   int64_t memory_swap_mb{-1};
+  bool detach{false};
 };
 
 class Container {

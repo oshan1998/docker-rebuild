@@ -34,6 +34,7 @@ struct ParsedCommand {
   bool enable_user{false};
   int cpu_percent{-1};
   int64_t memory_mb{-1};
+  bool detach{false};
   bool help{false};
 };
 
