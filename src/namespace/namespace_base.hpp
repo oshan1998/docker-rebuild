@@ -6,9 +6,7 @@
 
 namespace docker_rebuild::namespace_ {
 
-enum class NamespaceType {
-  PID,
-};
+enum class NamespaceType { PID, MOUNT, NETWORK, UTS, IPC, USER, CGROUP };
 
 class NamespaceBase {
 public:
