@@ -203,9 +203,17 @@ bool Container::setupRootfs() {
     }
   }
 
-  // Mount essential filesystems
+  // CRITICAL: Make root mount private BEFORE any mounts
+  // This prevents mount propagation to the host filesystem
   auto *mount_ns = namespace_manager_.getMountNamespace();
   if (mount_ns) {
+    if (!mount_ns->makeRootPrivate()) {
+      spdlog::error(
+          "Failed to make root mount private - this is a security risk!");
+      return false;
+    }
+
+    // Now safe to mount filesystems - they won't propagate to host
     if (!mount_ns->mountProc()) {
       spdlog::warn("Failed to mount /proc, continuing anyway");
     }

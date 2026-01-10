@@ -53,9 +53,31 @@ bool MountNamespace::enter(pid_t pid) {
 #endif
 }
 
+bool MountNamespace::makeRootPrivate() {
+#ifdef __linux__
+  // CRITICAL: Make root mount private to prevent mount propagation to host
+  // This MUST be done before any mounts to ensure isolation
+  if (mount("none", "/", NULL, MS_REC | MS_PRIVATE, NULL) < 0) {
+    spdlog::error("Failed to make root mount private: {}", strerror(errno));
+    return false;
+  }
+  spdlog::info("Root mount made private (isolated from host)");
+  return true;
+#else
+  return false;
+#endif
+}
+
 bool MountNamespace::setupRootfs(const std::string& rootfs_path) {
 #ifdef __linux__
   rootfs_path_ = rootfs_path;
+  
+  // CRITICAL: Make root mount private FIRST before any mounts
+  if (!makeRootPrivate()) {
+    spdlog::error("Failed to make root mount private, aborting rootfs setup");
+    return false;
+  }
+  
   // Implementation for setting up rootfs would go here
   // This typically involves pivot_root or chroot
   spdlog::info("Rootfs setup: {}", rootfs_path);

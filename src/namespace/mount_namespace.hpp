@@ -22,6 +22,7 @@ public:
   int getFlags() const override;
 
   bool setupRootfs(const std::string& rootfs_path);
+  bool makeRootPrivate();
   bool mountProc();
   bool mountSys();
   bool mountDev();
